@@ -25,16 +25,6 @@ h1{font-size:18px;margin:0 0 8px;line-height:1.4;color:#111;}
 .dnav button:active{transform:scale(.96);}
 .dnav #btnToday{display:none;background:#fff;color:var(--blue);border-color:var(--blue);}
 .sec{font-size:14px;font-weight:600;color:var(--blue);border-left:3px solid var(--blue);padding-left:8px;margin:16px 0 10px;display:flex;align-items:center;justify-content:space-between;}
-.cambtn{border:0;border-radius:9px;user-select:none;-webkit-user-select:none;background:linear-gradient(135deg,#ff8a00,#ff5d00);color:#fff;font-size:13px;font-weight:700;padding:9px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(255,110,0,.4);}
-.cambtn:active{transform:scale(.96);}
-.cambtn svg{width:16px;height:16px;}
-#ocrStatus{margin-top:10px;font-size:12px;color:#666;line-height:1.7;white-space:pre-wrap;display:none;background:#f7f9fc;border-radius:8px;padding:10px 12px;}
-#ocrStatus.err{background:var(--warnbg);color:#a33;}
-.orline{margin-top:8px;font-size:12px;color:#888;text-align:center;}
-.orline a{color:var(--blue);text-decoration:underline;cursor:pointer;}
-#orPaste{display:none;margin-top:8px;}
-#orPaste textarea{width:100%;min-height:90px;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:6px;font-family:monospace;}
-#orPaste .btn{width:100%;border:0;border-radius:8px;background:var(--blue);color:#fff;padding:10px;font-size:13px;font-weight:600;margin-top:6px;cursor:pointer;}
 /* 日志页 Key 状态提示条 */
 .keystate{display:none;margin-top:10px;border-radius:8px;padding:9px 12px;font-size:12px;line-height:1.6;}
 .keystate.ok{display:block;background:#eaf7ee;color:#0a7a2f;border:1px solid #bfe3ca;}
@@ -77,19 +67,27 @@ h1{font-size:18px;margin:0 0 8px;line-height:1.4;color:#111;}
 .count span{font-size:14px;color:#666;}
 .count .tip{margin-left:auto;font-size:11px;color:#aaa;}
 
-/* ---- 炉台录入 ---- */
-.ftable{width:100%;border-collapse:collapse;}
-.ftable th{font-size:13px;color:#666;font-weight:600;padding:0 2px 6px;text-align:center;}
+/* ---- 炉台录入（横向可滚动 + 冻结炉号列） ---- */
+.ftable-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px;padding:0 2px 2px;}
+.ftable{width:100%;min-width:420px;border-collapse:collapse;table-layout:fixed;}
+.ftable th{font-size:12px;color:#666;font-weight:600;padding:0 1px 6px;text-align:center;white-space:nowrap;}
 .ftable th:first-child{text-align:left;width:52px;}
-.ftable td{padding:3px 2px;text-align:center;}
+.th-elec{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;}
+.th-elec svg{width:14px;height:14px;display:block;flex-shrink:0;}
+.ftable td{padding:3px 1px;text-align:center;}
 .ftable td:first-child{text-align:left;}
+/* 冻结炉号列：横向滚动时始终可见 */
+.ftable th:first-child,.ftable td:first-child{position:sticky;left:0;background:#fff;z-index:2;}
 .fno{font-size:13px;font-weight:600;color:#333;display:inline-flex;align-items:center;gap:4px;cursor:pointer;}
 .fno .dot{width:7px;height:7px;border-radius:50%;background:#d6dde6;}
 .fno.act .dot{background:var(--blue);}
 .fno.act{color:var(--blue);}
-.finput{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 4px;font-size:13px;text-align:center;background:#fafbfc;color:#222;font-family:inherit;}
+.finput{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 2px;font-size:12px;text-align:center;background:#fafbfc;color:#222;font-family:inherit;}
 .finput:focus{outline:0;border-color:var(--blue);background:#fff;}
 .finput.bad{border-color:var(--warn);background:var(--warnbg);color:var(--warn);}
+/* ---- 四、其他 补充内容 ---- */
+.otherbox{width:100%;min-height:110px;border:1px solid var(--line);border-radius:8px;padding:10px 11px;font-size:13px;line-height:1.7;background:#fafbfc;color:#222;font-family:inherit;resize:vertical;}
+.otherbox:focus{outline:0;border-color:var(--blue);background:#fff;}
 .hint{font-size:11px;color:#aaa;margin-top:8px;line-height:1.6;}
 
 /* ---- 校验 ---- */
@@ -195,22 +193,20 @@ h1{font-size:18px;margin:0 0 8px;line-height:1.4;color:#111;}
   </div>
 
   <div class="card">
-    <div class="sec">三、炉台运行数据
-      <span style="display:flex;gap:6px;">
-      <label class="cambtn" for="camFile" id="btnCam">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        比表识别
-      </label>
-      </span>
-    </div>
-    <input id="camFile" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;left:-9999px;">
-    <div id="ocrStatus"></div>
+    <div class="sec">三、炉台运行数据</div>
+    <div class="ftable-wrap">
     <table class="ftable">
-      <tr><th>炉号</th><th>产量 kg</th><th>🌀 风量</th><th>松装 kg</th><th>比表 m²/g</th></tr>
+      <tr><th>炉号</th><th>产量 kg</th><th>风量</th><th>松装 kg</th><th>比表 m²/g</th><th><span class="th-elec"><svg viewBox="0 0 24 24" fill="#1a5fb4"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>电</span></th></tr>
       <tbody id="ftbody"></tbody>
     </table>
-    <div class="hint">只填在产炉台即可，未填的炉号不会出现在日报里。比表 >10 会标红提示复核。</div>
+    </div>
+    <div class="hint">只填在产炉台即可，未填的炉号不会出现在日报里。比表 >10 会标红提示复核。屏幕较窄时可左右滑动表格，炉号列保持固定。</div>
     <div id="valbox"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec">四、其他 <small>补充说明，会写进日报</small></div>
+    <textarea id="otherText" class="otherbox" placeholder="填写需要补充到日报的内容，如设备异常、特殊情况说明等…"></textarea>
   </div>
 </div>
 
@@ -299,188 +295,7 @@ h1{font-size:18px;margin:0 0 8px;line-height:1.4;color:#111;}
   </div>
 </div>
 
-<div class="mask" id="ocrMask">
-  <div class="sheet" style="max-height:70vh;">
-    <div class="inner" style="padding:14px 12px 18px;">
-      <div class="pv-title">比表识别</div>
-      <div class="txt" style="font-size:11px;color:#888;line-height:1.5;margin-bottom:8px;">粘贴「炉号 + 比表值」两列数据，自动写入对应炉号。</div>
-      <textarea id="ocrInput" rows="5" placeholder="示例：&#10;1	3.1&#10;2	3.6&#10;3	4.1" style="width:100%;border:1px solid #d6dde6;border-radius:9px;padding:9px 10px;font-size:14px;font-family:inherit;box-sizing:border-box;line-height:1.5;background:#fff;"></textarea>
-      <div id="ocrResult" style="font-size:12px;color:#666;margin-top:8px;line-height:1.6;white-space:pre-wrap;max-height:140px;overflow:auto;"></div>
-      <div class="bar" style="position:sticky;bottom:0;box-shadow:none;padding:10px 0 0;background:transparent;">
-        <button class="sec2" id="ocrCancel">取消</button>
-        <button class="pri" id="ocrConfirm">识别填入</button>
-      </div>
-    </div>
-  </div>
-</div>
-
 <script>
-/**
- * 极简 xlsx 解析器（纯前端，无依赖，无需 Key）
- * 支持：标准 .xlsx（Office Open XML），取第一个工作表的单元格文本与数值。
- * 原理：xlsx 本质是 zip；解压出 sheet1.xml + sharedStrings.xml 后解析。
- * 为减小体积，这里用浏览器原生 DecompressionStream('deflate-raw') 解压。
- */
-
-async function readXlsx(file) {
-  const buf = await file.arrayBuffer();
-  const entries = await unzip(buf);
-  const shared = parseSharedStrings(entries['xl/sharedStrings.xml']);
-  const sheetKey = Object.keys(entries).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort()[0];
-  if (!sheetKey) throw new Error('未找到工作表，请确认是 .xlsx 文件');
-  const rows = parseSheet(entries[sheetKey], shared);
-  return rows;
-}
-
-/* ---------- zip 解压（仅用浏览器原生 API） ---------- */
-async function unzip(buf) {
-  const dv = new DataView(buf);
-  const u8 = new Uint8Array(buf);
-  // 从尾部找 End of Central Directory (0x06054b50)
-  let eocd = -1;
-  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 66000); i--) {
-    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-  }
-  if (eocd < 0) throw new Error('不是有效的 xlsx（zip）文件');
-  const count = dv.getUint16(eocd + 10, true);
-  let off = dv.getUint32(eocd + 16, true);
-  const out = {};
-  for (let n = 0; n < count; n++) {
-    if (dv.getUint32(off, true) !== 0x02014b50) break;
-    const method = dv.getUint16(off + 10, true);
-    const compSize = dv.getUint32(off + 20, true);
-    const nameLen = dv.getUint16(off + 28, true);
-    const extraLen = dv.getUint16(off + 30, true);
-    const commentLen = dv.getUint16(off + 32, true);
-    const localOff = dv.getUint32(off + 42, true);
-    const name = new TextDecoder('utf-8').decode(u8.subarray(off + 46, off + 46 + nameLen));
-    // 读本地头得到真实数据起点
-    const lnameLen = dv.getUint16(localOff + 26, true);
-    const lextraLen = dv.getUint16(localOff + 28, true);
-    const dataStart = localOff + 30 + lnameLen + lextraLen;
-    const comp = u8.subarray(dataStart, dataStart + compSize);
-    if (name.endsWith('.xml') || name.endsWith('.rels')) {
-      try {
-        out[name] = method === 0 ? new TextDecoder('utf-8').decode(comp) : await inflateRaw(comp);
-      } catch (e) { /* 跳过无法解压的条目 */ }
-    }
-    off += 46 + nameLen + extraLen + commentLen;
-  }
-  return out;
-}
-
-async function inflateRaw(comp) {
-  if (typeof DecompressionStream === 'undefined') throw new Error('当前浏览器不支持解压，请用最新版 Chrome/Safari/微信内置浏览器');
-  const ds = new DecompressionStream('deflate-raw');
-  const stream = new Blob([comp]).stream().pipeThrough(ds);
-  return await new Response(stream).text();
-}
-
-/* ---------- 解析 sharedStrings ---------- */
-function parseSharedStrings(xml) {
-  if (!xml) return [];
-  const doc = new DOMParser().parseFromString(xml, 'application/xml');
-  const list = [];
-  doc.querySelectorAll('si').forEach(si => {
-    // 拼接所有 t 节点（处理富文本 run）
-    let s = '';
-    si.querySelectorAll('t').forEach(t => s += t.textContent || '');
-    list.push(s.trim());
-  });
-  return list;
-}
-
-/* ---------- 解析工作表为二维数组 ---------- */
-function parseSheet(xml, shared) {
-  const doc = new DOMParser().parseFromString(xml, 'application/xml');
-  const out = [];
-  doc.querySelectorAll('row').forEach(rowEl => {
-    const r = parseInt(rowEl.getAttribute('r') || (out.length + 1));
-    const cells = [];
-    rowEl.querySelectorAll('c').forEach(c => {
-      const ref = c.getAttribute('r') || '';
-      const col = colIndex(ref); // 0-based
-      const t = c.getAttribute('t');
-      let v = '';
-      if (t === 'inlineStr') {
-        v = (c.textContent || '').trim();
-      } else {
-        const vEl = c.querySelector('v');
-        if (vEl) {
-          const raw = vEl.textContent || '';
-          if (t === 's') v = shared[parseInt(raw)] ?? '';
-          else v = raw;
-        }
-      }
-      cells[col] = v.trim();
-    });
-    for (let i = 0; i < cells.length; i++) if (cells[i] === undefined) cells[i] = '';
-    out[r - 1] = cells;
-  });
-  // 填满空行
-  for (let i = 0; i < out.length; i++) if (!out[i]) out[i] = [];
-  return out;
-}
-
-function colIndex(ref) {
-  const m = ref.match(/^([A-Z]+)/);
-  if (!m) return 0;
-  let n = 0;
-  for (const ch of m[1]) n = n * 26 + (ch.charCodeAt(0) - 64);
-  return n - 1;
-}
-
-/* ---------- 从二维表定位列头，抽取记录行 ---------- */
-function sheetToRecords(rows) {
-  // 找表头行：包含"炉号"的那一行
-  let headIdx = -1, head = null;
-  for (let i = 0; i < Math.min(rows.length, 15); i++) {
-    const line = (rows[i] || []).join('|');
-    if (line.includes('炉号')) { headIdx = i; head = rows[i]; break; }
-  }
-  if (headIdx < 0) throw new Error('表格中没找到“炉号”列，请确认表头是否完整');
-
-  const findCol = (...names) => {
-    for (const n of names) {
-      const i = head.findIndex(h => String(h).replace(/\s/g, '').includes(n));
-      if (i >= 0) return i;
-    }
-    return -1;
-  };
-  const cNo   = findCol('炉号');
-  const cName = findCol('名称', '品名');
-  const cBatch= findCol('批次', '批号');
-  const cTime = findCol('取样时间', '时间');
-  const cSurf = findCol('实测混样比表', '实测', '比表');
-  const cTemp = findCol('设定炉温', '炉温');
-
-  const recs = [];
-  let lastNo = null, lastT = '';
-  for (let i = headIdx + 1; i < rows.length; i++) {
-    const r = rows[i] || [];
-    const cell = idx => idx >= 0 ? String(r[idx] ?? '').trim() : '';
-    let no = parseInt(cell(cNo).replace(/[^\d]/g, ''));
-    if (!no) no = lastNo;           // 合并单元格 / 续行
-    if (!no) continue;
-    lastNo = no;
-    const tm = cell(cTime); if (tm) lastT = tm;
-    const sv = cell(cSurf);
-    const num = sv === '' ? null : parseFloat(sv.replace(/[^\d.]/g, ''));
-    if (sv !== '' && isNaN(num)) {
-      // 非数字（如“未出结果”），视为空
-    }
-    recs.push({
-      no, name: cell(cName), batch: cell(cBatch),
-      time: tm || lastT,
-      surface: (sv === '' || isNaN(num)) ? null : num,
-      temp: cTemp >= 0 ? cell(cTemp) : null,
-      order: recs.length
-    });
-  }
-  return recs;
-}
-
-window.XlsxLite = { readXlsx, sheetToRecords };
 
 let CREW=[];           // 由 CFG 驱动
 let FURNACES=[];       // 由 CFG 驱动
@@ -540,7 +355,8 @@ function rebuildFurnaceTable(){
       <td><input class="finput" inputmode="decimal" data-no="${no}" data-f="output" placeholder="—"></td>
       <td><input class="finput" inputmode="decimal" data-no="${no}" data-f="airflow" placeholder="—"></td>
       <td><input class="finput" inputmode="decimal" data-no="${no}" data-f="density" placeholder="—"></td>
-      <td><input class="finput" inputmode="decimal" data-no="${no}" data-f="surface" placeholder="—"></td>`;
+      <td><input class="finput" inputmode="decimal" data-no="${no}" data-f="surface" placeholder="—"></td>
+      <td><input class="finput" inputmode="decimal" data-no="${no}" data-f="electric" placeholder="—"></td>`;
     tbody.appendChild(tr);
   });
   tbody.querySelectorAll('.fno').forEach(el=>{
@@ -566,10 +382,10 @@ function collect(){
   let act=0,total=0,cntOut=0;
   FURNACES.forEach(no=>{
     const g=f=>tbody.querySelector(`input[data-no="${no}"][data-f="${f}"]`).value.trim();
-    const o=g('output'),a=g('airflow'),d=g('density'),s=g('surface');
-    if(!o&&!a&&!d&&!s)return;
+    const o=g('output'),a=g('airflow'),d=g('density'),s=g('surface'),e=g('electric');
+    if(!o&&!a&&!d&&!s&&!e)return;
     act++;
-    const rec={output:num(o),airflow:num(a),density:num(d),surface:num(s)};
+    const rec={output:num(o),airflow:num(a),density:num(d),surface:num(s),electric:num(e)};
     fdata[no]=rec;
     if(rec.output!==null){total+=rec.output;cntOut++;}
   });
@@ -579,6 +395,7 @@ function collect(){
 }
 const num=v=>{if(v==='')return null;const n=parseFloat(v.replace(/[^\d.]/g,''));return isNaN(n)?null:n;};
 const fmt=(v,nd=2)=>Number.isFinite(v)?String(+v.toFixed(nd)):'0';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ============ 校验 ============ */
 function validate(){
@@ -641,15 +458,22 @@ function renderAll(){
   fdata=loadF();
   FURNACES.forEach(no=>{
     const r=fdata[no]||{};
-    ['output','airflow','density','surface'].forEach(f=>{
+    ['output','airflow','density','surface','electric'].forEach(f=>{
       const inp=tbody.querySelector(`input[data-no="${no}"][data-f="${f}"]`);
       inp.value=r[f]===null||r[f]===undefined?'':r[f];
     });
     const fnoEl=tbody.querySelector(`.fno[data-no="${no}"]`);
     fnoEl.classList.toggle('act',!!fdata[no]);
   });
+  // 回填该日期/班次的补充内容
+  $('#otherText').value=STORE.get(key('other'),'');
   collect();
 }
+
+/* ============ 其他补充内容：随日期/班次分别保存 ============ */
+$('#otherText').addEventListener('input',()=>{
+  STORE.set(key('other'),$('#otherText').value);
+});
 
 /* ============ 历史同步（生成日报时写入，同日期同班次覆盖） ============ */
 function saveHistory(){
@@ -661,12 +485,13 @@ function saveHistory(){
   FURNACES.forEach(no=>{
     const r=fdata[no];if(!r)return;
     if(r.output!==null){total+=r.output;cntOut++;}
-    rows.push({no:+no,output:r.output,airflow:r.airflow,density:r.density,surface:r.surface});
+    rows.push({no:+no,output:r.output,airflow:r.airflow,density:r.density,surface:r.surface,electric:r.electric});
   });
   hist[shift]={
     date:d, shift, team:readCfg().team||'',
     people, crew:CREW.slice(), sel:sel.slice(),
     rows, total:+fmt(total), avg:cntOut?+fmt(total/cntOut,1):0, act:Object.keys(fdata).length,
+    other: $('#otherText').value.trim(),
     savedAt:new Date().toISOString()
   };
   STORE.set('dr_hist_'+d, hist);
@@ -685,13 +510,15 @@ $('#btnPreview').onclick=()=>{
   FURNACES.forEach(no=>{
     const r=fdata[no];if(!r)return;
     const w=r.surface!==null&&r.surface>10;
-    rows+=`<tr${w?' class="warn"':''}><td>${no}#</td><td>${r.output??'—'}</td><td>${r.airflow??'—'}</td><td>${r.density??'—'}</td><td>${r.surface??'—'}</td></tr>`;
+    rows+=`<tr${w?' class="warn"':''}><td>${no}#</td><td>${r.output??'—'}</td><td>${r.airflow??'—'}</td><td>${r.density??'—'}</td><td>${r.surface??'—'}</td><td>${r.electric??'—'}</td></tr>`;
   });
+  const other=$('#otherText').value.trim();
 
   $('#pvBody').innerHTML=`
    <div class="txt" style="margin-bottom:10px;">当班人员：${people.join('、')}<br>共 ${people.length} 人</div>
-   <table class="pv-table"><tr><th>炉号</th><th>产量(kg)</th><th>风量</th><th>松装(kg)</th><th>比表(m²/g)</th></tr>
-   ${rows}</table>`;
+   <table class="pv-table"><tr><th>炉号</th><th>产量(kg)</th><th>风量</th><th>松装(kg)</th><th>比表(m²/g)</th><th><span class="th-elec"><svg viewBox="0 0 24 24" fill="#1a5fb4"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>电</span></th></tr>
+   ${rows}</table>
+   ${other?`<div class="txt" style="margin-top:10px;"><b>四、其他</b><br>${esc(other)}</div>`:''}`;
   $('#mask').classList.add('on');
 };
 $('#btnClose').onclick=()=>$('#mask').classList.remove('on');
@@ -705,7 +532,10 @@ $('#btnCopy').onclick=()=>{
   FURNACES.forEach(no=>{const r=fdata[no];if(!r)return;
     const p=[];if(r.output!==null)p.push(`产量${r.output}kg`);if(r.airflow!==null)p.push(`风量${r.airflow}`);
     if(r.density!==null)p.push(`松装${r.density}`);if(r.surface!==null)p.push(`比表${r.surface}`);
+    if(r.electric!==null)p.push(`电${r.electric}`);
     L+=`${no}号 炉：${p.join('，')}\n`;});
+  const other=$('#otherText').value.trim();
+  if(other)L+=`\n四、其他：\n${other}\n`;
   const done=()=>{const b=$('#btnCopy');b.textContent='✓ 已复制';setTimeout(()=>b.textContent='复制文本',1500);};
   if(navigator.clipboard)navigator.clipboard.writeText(L).then(done,()=>fallback(L,done));
   else fallback(L,done);
@@ -780,75 +610,6 @@ function toast(msg, ms) {
   clearTimeout(toast._t);
   toast._t = setTimeout(() => t.classList.remove('on'), ms || 1800);
 }
-
-const camBtn=$('#btnCam'),camFile=$('#camFile'),ocrStatus=$('#ocrStatus');
-const ocrMask=$('#ocrMask'),ocrInput=$('#ocrInput'),ocrResult=$('#ocrResult');
-
-/* 解析「炉号 + 实测混样比表」文本：支持制表符/空格/逗号分隔，自动跳过表头行 */
-function parseBiaobiao(text){
-  const s=String(text||'');
-  const lines=s.split(/[\n\r]+/);
-  const bodyLines=lines.filter(l=>!/炉号|比表|实测|表面积/.test(l));
-  let body=bodyLines.join(' ');
-  if(!body.trim()){                       // 单行含表头的情况：直接剔除表头文字
-    body=s.replace(/炉号|实测混样比表|实测|比表|表面积|m\S*\/g/g,' ');
-  }
-  const nums=(body.match(/\d+(?:\.\d+)?/g)||[]);
-  const rows=[];
-  for(let i=0;i+1<nums.length;i+=2){
-    const no=parseInt(nums[i],10);
-    const surface=parseFloat(nums[i+1]);
-    if(no>=1&&no<=99&&isFinite(surface))rows.push({no,surface});
-  }
-  return rows;
-}
-/* 把比表值填入对应炉号的比表输入框 */
-function fillSurface(rows){
-  const filled=[],skipped=[];
-  for(const r of rows){
-    const inp=tbody.querySelector(`input[data-no="${r.no}"][data-f="surface"]`);
-    if(!inp){skipped.push(r.no+'#');continue;}
-    inp.value=r.surface;
-    inp.dispatchEvent(new Event('input'));
-    filled.push(r.no+'#炉 → '+r.surface);
-  }
-  return {filled,skipped};
-}
-
-const ocrConfirmBtn=$('#ocrConfirm');
-
-// 点击「比表识别」按钮 → 打开粘贴弹窗
-camBtn.addEventListener('click',(e)=>{
-  e.preventDefault();                      // 阻止 label 默认打开文件选择器
-  ocrInput.value='';
-  ocrResult.textContent='';
-  ocrResult.style.color='#666';
-  ocrMask.classList.add('on');
-  setTimeout(()=>ocrInput.focus(),80);
-});
-function closeOcr(){ ocrMask.classList.remove('on'); }
-$('#ocrCancel').onclick=closeOcr;
-ocrMask.addEventListener('click',e=>{ if(e.target===ocrMask) closeOcr(); });
-// 「识别填入」：识别成功直接关闭弹窗；失败则提示
-ocrConfirmBtn.onclick=()=>{
-  const txt=ocrInput.value.trim();
-  if(!txt){ ocrResult.textContent='请先粘贴数据。'; ocrResult.style.color='#c0392b'; return; }
-  const rows=parseBiaobiao(txt);
-  if(!rows.length){
-    ocrResult.textContent='没有识别到「炉号 + 比表值」数据。\n请确认复制的是两列（炉号、实测混样比表），例如：1  3.1';
-    ocrResult.style.color='#c0392b';
-    return;
-  }
-  const {filled,skipped}=fillSurface(rows);
-  if(!filled.length){
-    ocrResult.textContent='识别到了数据，但没有匹配到当前炉号。\n当前炉号：'+FURNACES.map(n=>n+'#').join('、');
-    ocrResult.style.color='#c0392b';
-    return;
-  }
-  closeOcr();                              // 识别成功 → 直接关闭弹窗
-  toast('✓ 已填入 '+filled.length+' 个炉号比表值'+(skipped.length?'（跳过 '+skipped.length+' 个）':''));
-};
-
 
 /* ============ 左侧抽屉菜单（class 控制开合，JS 完全接管） ============ */
 const navWrap=document.getElementById('navWrap'),logBar=document.getElementById('logBar');
