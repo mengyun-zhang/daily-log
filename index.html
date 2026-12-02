@@ -518,7 +518,7 @@ $('#btnPreview').onclick=()=>{
    <div class="txt" style="margin-bottom:10px;">当班人员：${people.join('、')}<br>共 ${people.length} 人</div>
    <table class="pv-table"><tr><th>炉号</th><th>产量(kg)</th><th>风量</th><th>松装(kg)</th><th>比表(m²/g)</th><th><span class="th-elec"><svg viewBox="0 0 24 24" fill="#1a5fb4"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>电</span></th></tr>
    ${rows}</table>
-   ${other?`<div class="txt" style="margin-top:10px;"><b>四、其他</b><br>${esc(other)}</div>`:''}`;
+   ${other?`<div class="txt" style="margin-top:10px;"><b>其他</b><br>${esc(other)}</div>`:''}`;
   $('#mask').classList.add('on');
 };
 $('#btnClose').onclick=()=>$('#mask').classList.remove('on');

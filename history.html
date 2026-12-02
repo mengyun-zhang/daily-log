@@ -52,11 +52,14 @@ body{margin:0;background:var(--bg);font-family:-apple-system,"PingFang SC","Micr
 .sec{font-size:14px;font-weight:600;color:var(--blue);border-left:3px solid var(--blue);padding-left:8px;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;}
 .sec .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600;background:#e6f6ea;color:#0a7a2f;}
 .hpeople{font-size:13px;color:#555;margin-bottom:10px;line-height:1.7;}
-.htable{width:100%;border-collapse:collapse;font-size:13px;}
-.htable th{background:#eef2f7;padding:7px 4px;border:1px solid #dfe4ea;font-size:12px;text-align:center;}
-.htable td{padding:7px 4px;border:1px solid #e8ebef;text-align:center;}
+.htable{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;}
+.htable th{background:#eef2f7;padding:7px 2px;border:1px solid #dfe4ea;font-size:11px;text-align:center;white-space:nowrap;}
+.htable td{padding:7px 2px;border:1px solid #e8ebef;text-align:center;}
 .htable tr.warn td{background:#fff8e6;}
 .htable tr.tot td{background:#eef2f7;font-weight:600;}
+.th-elec{display:inline-flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap;}
+.th-elec svg{width:12px;height:12px;display:block;flex-shrink:0;}
+.hother{font-size:13px;color:#555;margin-top:10px;line-height:1.7;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 11px;white-space:pre-wrap;word-break:break-word;}
 .empty{text-align:center;color:#b4bcc6;padding:50px 20px;font-size:13px;line-height:2;}
 .empty svg{width:44px;height:44px;color:#d3dae3;display:block;margin:0 auto 8px;}
 .toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.82);color:#fff;padding:13px 22px;border-radius:10px;font-size:14px;z-index:999;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80%;text-align:center;line-height:1.6;}
@@ -101,6 +104,7 @@ body{margin:0;background:var(--bg);font-family:-apple-system,"PingFang SC","Micr
 <script>
 /* ================= 存储读取（与日志页同源 localStorage） ================= */
 const $ = s => document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function lsGet(k){
   try{ const raw=localStorage.getItem(k); return raw?JSON.parse(raw):null; }catch(e){ return null; }
 }
@@ -160,14 +164,15 @@ function renderContent(){
     let rows='';
     rec.rows.forEach(r=>{
       const w=r.surface!==null&&r.surface>10;
-      rows+=`<tr${w?' class="warn"':''}><td>${r.no}#</td><td>${r.output??'—'}</td><td>${r.airflow??'—'}</td><td>${r.density??'—'}</td><td>${r.surface??'—'}</td></tr>`;
+      rows+=`<tr${w?' class="warn"':''}><td>${r.no}#</td><td>${r.output??'—'}</td><td>${r.airflow??'—'}</td><td>${r.density??'—'}</td><td>${r.surface??'—'}</td><td>${r.electric??'—'}</td></tr>`;
     });
     const saved=rec.savedAt?new Date(rec.savedAt).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
     html+=`<div class="card">
       <div class="sec">${sh}<span class="pill">${rec.act} 台在产</span></div>
       <div class="hpeople">当班人员：${(rec.people||[]).join('、')}（共${(rec.people||[]).length}人）${rec.team?' · '+rec.team:''}</div>
-      <table class="htable"><tr><th>炉号</th><th>产量(kg)</th><th>风量</th><th>松装(kg)</th><th>比表(m²/g)</th></tr>
-      ${rows}<tr class="tot"><td>合计</td><td>${rec.total}</td><td colspan="3">在产 ${rec.act} 台 · 均值 ${rec.avg} kg</td></tr></table>
+      <table class="htable"><tr><th>炉号</th><th>产量(kg)</th><th>风量</th><th>松装(kg)</th><th>比表(m²/g)</th><th><span class="th-elec"><svg viewBox="0 0 24 24" fill="#1a5fb4"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>电</span></th></tr>
+      ${rows}<tr class="tot"><td>合计</td><td>${rec.total}</td><td colspan="4">在产 ${rec.act} 台 · 均值 ${rec.avg} kg</td></tr></table>
+      ${rec.other?`<div class="hother"><b>其他</b><br>${esc(rec.other)}</div>`:''}
       ${saved?`<div style="font-size:11px;color:#aaa;margin-top:8px;text-align:right">生成于 ${saved}</div>`:''}
     </div>`;
   });
