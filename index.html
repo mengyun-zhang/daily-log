@@ -67,22 +67,22 @@ h1{font-size:18px;margin:0 0 8px;line-height:1.4;color:#111;}
 .count span{font-size:14px;color:#666;}
 .count .tip{margin-left:auto;font-size:11px;color:#aaa;}
 
-/* ---- 炉台录入（横向可滚动 + 冻结炉号列） ---- */
-.ftable-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px;padding:0 2px 2px;}
-.ftable{width:100%;min-width:420px;border-collapse:collapse;table-layout:fixed;}
-.ftable th{font-size:12px;color:#666;font-weight:600;padding:0 1px 6px;text-align:center;white-space:nowrap;}
-.ftable th:first-child{text-align:left;width:52px;}
-.th-elec{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;}
-.th-elec svg{width:14px;height:14px;display:block;flex-shrink:0;}
-.ftable td{padding:3px 1px;text-align:center;}
+/* ---- 炉台录入（列宽自适应铺满，无需滑动；炉号列位置固定） ---- */
+.ftable-wrap{margin:0 -2px;padding:0 2px 2px;}
+.ftable{width:100%;border-collapse:collapse;table-layout:fixed;}
+.ftable th{font-size:11px;color:#666;font-weight:600;padding:0 1px 6px;text-align:center;white-space:nowrap;}
+.ftable th:first-child{text-align:left;width:46px;}
+.th-elec{display:inline-flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;}
+.th-elec svg{width:12px;height:12px;display:block;flex-shrink:0;}
+.ftable td{padding:3px 0;text-align:center;}
 .ftable td:first-child{text-align:left;}
-/* 冻结炉号列：横向滚动时始终可见 */
+/* 炉号列固定在最左，其余列均分剩余宽度 */
 .ftable th:first-child,.ftable td:first-child{position:sticky;left:0;background:#fff;z-index:2;}
-.fno{font-size:13px;font-weight:600;color:#333;display:inline-flex;align-items:center;gap:4px;cursor:pointer;}
+.fno{font-size:12px;font-weight:600;color:#333;display:inline-flex;align-items:center;gap:3px;cursor:pointer;}
 .fno .dot{width:7px;height:7px;border-radius:50%;background:#d6dde6;}
 .fno.act .dot{background:var(--blue);}
 .fno.act{color:var(--blue);}
-.finput{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 2px;font-size:12px;text-align:center;background:#fafbfc;color:#222;font-family:inherit;}
+.finput{width:100%;border:1px solid var(--line);border-radius:6px;padding:7px 1px;font-size:12px;text-align:center;background:#fafbfc;color:#222;font-family:inherit;}
 .finput:focus{outline:0;border-color:var(--blue);background:#fff;}
 .finput.bad{border-color:var(--warn);background:var(--warnbg);color:var(--warn);}
 /* ---- 四、其他 补充内容 ---- */
@@ -196,11 +196,11 @@ h1{font-size:18px;margin:0 0 8px;line-height:1.4;color:#111;}
     <div class="sec">三、炉台运行数据</div>
     <div class="ftable-wrap">
     <table class="ftable">
-      <tr><th>炉号</th><th>产量 kg</th><th>风量</th><th>松装 kg</th><th>比表 m²/g</th><th><span class="th-elec"><svg viewBox="0 0 24 24" fill="#1a5fb4"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>电</span></th></tr>
+      <tr><th>炉号</th><th>产量 kg</th><th>🌀 风量</th><th>松装 kg</th><th>比表 m²/g</th><th><span class="th-elec"><svg viewBox="0 0 24 24" fill="#1a5fb4"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>电</span></th></tr>
       <tbody id="ftbody"></tbody>
     </table>
     </div>
-    <div class="hint">只填在产炉台即可，未填的炉号不会出现在日报里。比表 >10 会标红提示复核。屏幕较窄时可左右滑动表格，炉号列保持固定。</div>
+    <div class="hint">只填在产炉台即可，未填的炉号不会出现在日报里。比表 >10 会标红提示复核。表格列宽自动适配屏幕，无需左右滑动。</div>
     <div id="valbox"></div>
   </div>
 
@@ -535,7 +535,7 @@ $('#btnCopy').onclick=()=>{
     if(r.electric!==null)p.push(`电${r.electric}`);
     L+=`${no}号 炉：${p.join('，')}\n`;});
   const other=$('#otherText').value.trim();
-  if(other)L+=`\n四、其他：\n${other}\n`;
+  if(other)L+=`\n${other}\n`;
   const done=()=>{const b=$('#btnCopy');b.textContent='✓ 已复制';setTimeout(()=>b.textContent='复制文本',1500);};
   if(navigator.clipboard)navigator.clipboard.writeText(L).then(done,()=>fallback(L,done));
   else fallback(L,done);
